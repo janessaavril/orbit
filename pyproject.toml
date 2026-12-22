@@ -8,6 +8,10 @@ version = "0.1.0"
 description = "Cross-assistant project continuity CLI and hook system."
 readme = "HANDOFF.md"
 requires-python = ">=3.10"
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+]
 
 [project.scripts]
 kb = "knowledge_brain.cli:main"
