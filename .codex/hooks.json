@@ -1,0 +1,29 @@
+
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python scripts/preexecution.py",
+            "statusMessage": "Saving project context",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python scripts/postexecution.py",
+            "statusMessage": "Updating project handoff",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

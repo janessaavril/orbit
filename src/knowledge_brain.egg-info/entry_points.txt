@@ -1,0 +1,2 @@
+[console_scripts]
+kb = knowledge_brain.cli:main

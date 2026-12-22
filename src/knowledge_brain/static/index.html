@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Knowledge Brain Dashboard</title>
+  <style>
+    :root {
+      --bg: #0757a6;
+      --panel: #0b3970;
+      --panel-2: #104986;
+      --border: #2765a0;
+      --text: #e6ecf8;
+      --muted: #93a4c3;
+      --accent: #1687f8;
+      --accent-hover: #43a0ff;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(ellipse at 50% -20%, #1687f8 0%, #0864bd 36%, #064b91 72%, #04376e 100%);
+      background-attachment: fixed;
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(18, 24, 38, 0.9);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.1rem; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
+    .subtitle { color: var(--muted); font-size: 0.85rem; }
+    main { padding: 24px 0 48px; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .stat-label { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-value { font-size: 1.35rem; font-weight: 700; margin-top: 6px; }
+    .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--green);
+    }
+    .badge.warn { background: rgba(245, 158, 11, 0.15); color: var(--amber); }
+    .badge.err { background: rgba(239, 68, 68, 0.15); color: var(--red); }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 20px;
+    }
+    @media (max-width: 920px) { .grid { grid-template-columns: 1fr; } }
+    h2 { margin: 0 0 12px; font-size: 1.05rem; }
+    textarea, input, select {
+      width: 100%;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+    textarea#handoffEditor {
+      min-height: 400px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.84rem;
+      resize: vertical;
+    }
+    label { display: block; color: var(--muted); font-size: 0.82rem; margin: 10px 0 4px; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+    button:hover { background: var(--accent-hover); }
+    button.secondary { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); }
+    button.secondary:hover { background: var(--border); }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .tab.active { background: var(--accent); border-color: var(--accent); }
+    .output {
+      margin-top: 12px;
+      background: #080b12;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      max-height: 220px;
+      overflow: auto;
+      white-space: pre-wrap;
+      color: #cbd5e1;
+    }
+    .history-list { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+    .history-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+    }
+    .history-meta { color: var(--muted); font-size: 0.76rem; margin-bottom: 4px; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--panel-2);
+      border: 1px solid var(--accent);
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container topbar">
+      <div>
+        <div class="brand"><span class="dot"></span> Knowledge Brain</div>
+        <div class="subtitle" id="projectDir">Loading workspace...</div>
+      </div>
+      <button class="secondary" onclick="refreshAll()">Refresh</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="stats">
+      <div class="card">
+        <div class="stat-label">Handover File</div>
+        <div class="stat-value" id="statFile">—</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Validation</div>
+        <div class="stat-value" id="statValid">—</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Tokens Estimate</div>
+        <div class="stat-value" id="statTokens">—</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Git Revision</div>
+        <div class="stat-value" id="statGit">—</div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <div class="row">
+          <h2>Handover Markdown</h2>
+          <button onclick="saveHandoff()">Save Changes</button>
+        </div>
+        <textarea id="handoffEditor" spellcheck="false"></textarea>
+        <div id="warningsBox" style="margin-top: 8px; font-size: 0.82rem; color: var(--amber);"></div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 20px;">
+        <div class="card">
+          <h2>Run Handoff Hook</h2>
+          <div class="tabs">
+            <button class="secondary tab active" id="tabPre" onclick="switchTab('pre')">Pre-Execution</button>
+            <button class="secondary tab" id="tabPost" onclick="switchTab('post')">Post-Execution</button>
+          </div>
+
+          <div id="preForm">
+            <label for="preEvent">Hook Event</label>
+            <select id="preEvent">
+              <option value="BeforeAgent">BeforeAgent (Gemini CLI)</option>
+              <option value="UserPromptSubmit">UserPromptSubmit (Codex)</option>
+            </select>
+            <label for="prePrompt">Incoming Task Prompt</label>
+            <textarea id="prePrompt" rows="3" placeholder="e.g. Implement user authentication"></textarea>
+            <button style="margin-top: 12px; width: 100%;" onclick="runPre()">Run Pre-Execution</button>
+          </div>
+
+          <div id="postForm" style="display: none;">
+            <label for="postAgent">Agent</label>
+            <input id="postAgent" value="Gemini" />
+            <label for="postSummary">Summary</label>
+            <textarea id="postSummary" rows="2" placeholder="What was completed?"></textarea>
+            <label for="postDecision">Decision (optional)</label>
+            <input id="postDecision" placeholder="e.g. Keep SQLite for local dev" />
+            <label for="postNext">Next Step</label>
+            <input id="postNext" placeholder="e.g. Add unit tests" />
+            <button style="margin-top: 12px; width: 100%;" onclick="runPost()">Run Post-Execution</button>
+          </div>
+
+          <div class="output" id="hookOutput">Hook output will appear here...</div>
+        </div>
+
+        <div class="card">
+          <h2>Checkpoint History</h2>
+          <div class="history-list" id="historyList">
+            <div class="subtitle">Loading history...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      setTimeout(() => el.style.display = "none", 2600);
+    }
+
+    function switchTab(tab) {
+      document.getElementById("preForm").style.display = tab === "pre" ? "block" : "none";
+      document.getElementById("postForm").style.display = tab === "post" ? "block" : "none";
+      document.getElementById("tabPre").classList.toggle("active", tab === "pre");
+      document.getElementById("tabPost").classList.toggle("active", tab === "post");
+    }
+
+    async function loadStatus() {
+      const res = await fetch("/api/status");
+      const data = await res.json();
+      document.getElementById("projectDir").textContent = data.project_dir;
+      document.getElementById("statFile").textContent = data.handover_file || "Missing";
+      document.getElementById("statTokens").textContent = `~${data.tokens_estimate}`;
+      document.getElementById("statGit").textContent = data.git_revision;
+      const validEl = document.getElementById("statValid");
+      if (!data.valid) {
+        validEl.innerHTML = `<span class="badge err">Invalid</span>`;
+      } else if (data.warnings.length) {
+        validEl.innerHTML = `<span class="badge warn">${data.warnings.length} warning(s)</span>`;
+      } else {
+        validEl.innerHTML = `<span class="badge">Valid</span>`;
+      }
+      document.getElementById("warningsBox").textContent = data.warnings.join(" • ");
+    }
+
+    async function loadHandoff() {
+      const res = await fetch("/api/handoff");
+      if (!res.ok) return;
+      const data = await res.json();
+      document.getElementById("handoffEditor").value = data.content;
+    }
+
+    async function saveHandoff() {
+      const content = document.getElementById("handoffEditor").value;
+      const res = await fetch("/api/handoff", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content })
+      });
+      if (res.ok) {
+        showToast("Saved HANDOFF.md");
+        refreshAll();
+      } else {
+        showToast("Failed to save");
+      }
+    }
+
+    async function loadHistory() {
+      const res = await fetch("/api/history");
+      const data = await res.json();
+      const list = document.getElementById("historyList");
+      if (!data.checkpoints.length) {
+        list.innerHTML = `<div class="subtitle">No checkpoints recorded yet.</div>`;
+        return;
+      }
+      list.innerHTML = data.checkpoints.map(c => `
+        <div class="history-item">
+          <div class="history-meta">#${c.id} • ${c.phase.toUpperCase()} • ${c.agent} • ${c.timestamp}</div>
+          <div>${escapeHtml(c.summary)}</div>
+        </div>
+      `).join("");
+    }
+
+    async function runPre() {
+      const event = document.getElementById("preEvent").value;
+      const prompt = document.getElementById("prePrompt").value;
+      const res = await fetch("/api/pre", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ event, prompt })
+      });
+      const data = await res.json();
+      document.getElementById("hookOutput").textContent = JSON.stringify(data, null, 2);
+      showToast("Pre-execution complete");
+      refreshAll();
+    }
+
+    async function runPost() {
+      const agent = document.getElementById("postAgent").value || "Gemini";
+      const summary = document.getElementById("postSummary").value;
+      const decision = document.getElementById("postDecision").value;
+      const next_step = document.getElementById("postNext").value;
+      const res = await fetch("/api/post", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          agent,
+          summary,
+          decisions: decision ? [decision] : [],
+          next_step
+        })
+      });
+      const data = await res.json();
+      document.getElementById("hookOutput").textContent = JSON.stringify(data, null, 2);
+      showToast("Post-execution complete");
+      refreshAll();
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[s]);
+    }
+
+    async function refreshAll() {
+      await Promise.all([loadStatus(), loadHandoff(), loadHistory()]);
+    }
+
+    refreshAll();
+  </script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+
+{
+  "hooks": {
+    "BeforeAgent": [
+      {
+        "hooks": [
+          {
+            "name": "knowledge-brain-checkpoint",
+            "type": "command",
+            "command": "python scripts/preexecution.py",
+            "timeout": 30000
+          }
+        ]
+      }
+    ],
+    "AfterAgent": [
+      {
+        "hooks": [
+          {
+            "name": "knowledge-brain-postexecution",
+            "type": "command",
+            "command": "python scripts/postexecution.py",
+            "timeout": 30000
+          }
+        ]
+      }
+    ]
+  }
+}
